@@ -1,0 +1,1 @@
+# git-pre-commit-gitleaks
