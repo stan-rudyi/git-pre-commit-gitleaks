@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# ==========================================
+# Gitleaks Pre-Commit Hook
+# ==========================================
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+# Check whether protection is enabled
+ENABLED="$(git config --local --get gitleaks.enabled || echo true)"
+
+if [[ "$ENABLED" != "true" ]]; then
+    echo "[INFO] Gitleaks protection is disabled."
+    exit 0
+fi
+
+echo "========================================"
+echo " GITLEAKS SECURITY CHECK"
+echo "========================================"
+
+# Locate Gitleaks
+if command -v gitleaks >/dev/null 2>&1; then
+    GITLEAKS="$(command -v gitleaks)"
+else
+    GITLEAKS="${HOME}/.local/bin/gitleaks"
+fi
+
+if [[ ! -x "$GITLEAKS" ]]; then
+    echo "[ERROR] Gitleaks is not installed."
+    echo "Run the installer to install Gitleaks."
+    exit 1
+fi
+
+CONFIG="${REPO_ROOT}/.gitleaks.toml"
+
+if [[ ! -f "$CONFIG" ]]; then
+    echo "[ERROR] Gitleaks configuration not found: $CONFIG"
+    exit 1
+fi
+
+echo "[INFO] Scanning staged changes..."
+
+if "$GITLEAKS" git \
+    --config "$CONFIG" \
+    --pre-commit \
+    --staged \
+    --redact \
+    --verbose; then
+
+    echo
+    echo "[SUCCESS] No secrets detected."
+    echo "[INFO] Commit allowed."
+    exit 0
+else
+    echo
+    echo "========================================"
+    echo "[ERROR] SECRETS DETECTED!"
+    echo "========================================"
+    echo
+    echo "Commit rejected."
+    echo "Remove the detected secrets before committing."
+    echo "To bypass once (not recommended): git commit --no-verify"
+    echo
+
+    exit 1
+fi
