@@ -1,4 +1,4 @@
-# git-pre-commit-gitleaks
+# gitleaks-pre-commit
 
 A tiny, reusable installer that adds a [Gitleaks](https://github.com/gitleaks/gitleaks)
 pre-commit hook to any Git repository, so secrets never reach your history.
@@ -30,7 +30,7 @@ repository with a single `git config` setting.
 Run inside the target Git repository:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/stan-rudyi/git-pre-commit-gitleaks/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/stan-rudyi/gitleaks-pre-commit/main/install.sh | bash
 ```
 
 > Use `bash`, not `sh`: the scripts rely on Bash features.
@@ -72,7 +72,7 @@ if it was ever real). In an emergency you can skip the hook once with
 ## Uninstall
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/stan-rudyi/git-pre-commit-gitleaks/main/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/stan-rudyi/gitleaks-pre-commit/main/uninstall.sh | bash
 ```
 
 The uninstaller removes the Gitleaks hook, restores the most recent backup of
@@ -105,7 +105,7 @@ secret-like string is stored in this README.
 
 ```bash
 mkdir /tmp/demo && cd /tmp/demo && git init
-curl -fsSL https://raw.githubusercontent.com/stan-rudyi/git-pre-commit-gitleaks/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/stan-rudyi/gitleaks-pre-commit/main/install.sh | bash
 
 # 1. A secret must be blocked (exit code 1)
 echo "TELEGRAM_BOT_TOKEN=123456789:$(printf 'A%.0s' {1..35})" > leak.txt

@@ -6,7 +6,7 @@ set -euo pipefail
 # Gitleaks Pre-Commit Installer
 # ==========================================
 
-REPOSITORY="stan-rudyi/git-pre-commit-gitleaks"
+REPOSITORY="stan-rudyi/gitleaks-pre-commit"
 BRANCH="main"
 
 # BASE_URL can be overridden (e.g. file:///path/to/project) for local testing
