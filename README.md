@@ -33,7 +33,7 @@ Protection can be switched on and off per repository with a single `git config` 
 - `sha256sum` or `shasum` for checksum verification
 - Standard command-line utilities such as `awk`, `sed`, `grep` and `install`
 
-Ubuntu 24.04 (x64) and macOS 26 (arm64) are covered by the CI matrix.
+Ubuntu 24.04 (x64) and `macos-latest` (arm64) are covered by the CI matrix.
 Other detected platform combinations, including Windows Git Bash, are not
 covered by this workflow and require matching upstream release assets.
 
@@ -161,7 +161,7 @@ findings for the same secret.
 runs on pushes to `main`, pull requests targeting `main`, and manual dispatch.
 
 - Bash syntax checks (`bash -n`) and ShellCheck (warnings and errors)
-- End-to-end smoke tests on Ubuntu 24.04 (x64) and macOS 26 (arm64)
+- End-to-end smoke tests on Ubuntu 24.04 (x64) and `macos-latest` (arm64)
 - Read-only repository permissions; no repository secrets required
 
 The smoke tests exercise the checked-out project files, not the moving `main`
