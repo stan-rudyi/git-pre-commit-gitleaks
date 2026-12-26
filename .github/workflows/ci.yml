@@ -58,4 +58,6 @@ jobs:
           persist-credentials: false
 
       - name: Run end-to-end smoke tests
+        env:
+          GITLEAKS_VERSION: "8.30.1"
         run: bash tests/smoke.sh

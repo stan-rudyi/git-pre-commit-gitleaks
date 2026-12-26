@@ -22,20 +22,32 @@ for cmd in curl tar awk; do
     fi
 done
 
-# Get latest release version
-echo "[INFO] Checking latest Gitleaks release..."
 
-VERSION=$(curl -fsSL \
-    "https://api.github.com/repos/${REPO}/releases/latest" |
-    grep '"tag_name":' |
-    sed -E 's/.*"tag_name": "v?([^"]+)".*/\1/')
+# Resolve Gitleaks version
+if [[ -n "${GITLEAKS_VERSION:-}" ]]; then
+    VERSION="${GITLEAKS_VERSION#v}"
+    echo "[INFO] Using pinned Gitleaks version: ${VERSION}"
+else
+    echo "[INFO] Checking latest Gitleaks release..."
 
-if [[ -z "$VERSION" ]]; then
-    echo "[ERROR] Unable to determine Gitleaks version."
+    if ! VERSION=$(curl -fsSL \
+        "https://api.github.com/repos/${REPO}/releases/latest" |
+        grep '"tag_name":' |
+        sed -E 's/.*"tag_name": "v?([^"]+)".*/\1/'); then
+        echo "[ERROR] Unable to retrieve latest Gitleaks release." >&2
+        echo "[ERROR] Set GITLEAKS_VERSION to install a specific version." >&2
+        exit 1
+    fi
+
+    echo "[INFO] Latest version: ${VERSION}"
+fi
+
+# Validate release version
+if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "[ERROR] Invalid Gitleaks version: ${VERSION}" >&2
     exit 1
 fi
 
-echo "[INFO] Latest version: ${VERSION}"
 
 # Determine release asset
 case "${OS}/${ARCH}" in
