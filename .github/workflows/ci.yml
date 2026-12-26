@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    name: Bash syntax and ShellCheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install ShellCheck if needed
+        run: |
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y shellcheck
+          fi
+          shellcheck --version
+
+      - name: Validate Bash syntax
+        run: |
+          for script in install.sh uninstall.sh hooks/pre-commit scripts/*.sh tests/*.sh; do
+            bash -n "$script"
+          done
+
+      - name: Run ShellCheck
+        run: |
+          shellcheck -x -P SCRIPTDIR --severity=warning \
+            install.sh uninstall.sh hooks/pre-commit scripts/*.sh tests/*.sh
+
+  smoke:
+    name: Smoke test (${{ matrix.os }})
+    needs: lint
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Run end-to-end smoke tests
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+        run: bash tests/smoke.sh
